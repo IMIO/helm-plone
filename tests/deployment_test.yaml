@@ -125,3 +125,47 @@ tests:
       - equal:
           path: spec.template.spec.automountServiceAccountToken
           value: true
+
+  - it: should not set envFrom without plone.envFrom nor enabled extra secret
+    values:
+      - ./values/externalsecret_extra.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].envFrom
+
+  - it: should add an enabled extra secret to the Plone container envFrom
+    values:
+      - ./values/externalsecret_extra.yaml
+    set:
+      plausible_site: www.example.be
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: RELEASE-NAME-plone-plausible
+
+  - it: should append extra secrets after plone.envFrom, in the Plone container only
+    values:
+      - ./values/externalsecret_extra.yaml
+    set:
+      plausible_site: www.example.be
+      plone:
+        initContainer:
+          enabled: true
+        envFrom:
+          - secretRef:
+              name: "{{ .Release.Name }}-plone-secret"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: RELEASE-NAME-plone-secret
+            - secretRef:
+                name: RELEASE-NAME-plone-plausible
+      - equal:
+          path: spec.template.spec.initContainers[0].envFrom
+          value:
+            - secretRef:
+                name: RELEASE-NAME-plone-secret
