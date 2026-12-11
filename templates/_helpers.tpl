@@ -60,3 +60,41 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Whether an externalSecret.extra entry is enabled: "true" or "".
+Its enabled value goes through tpl and must render "true" or "false".
+Usage: include "plone.externalSecret.isEnabled" (dict "entry" . "root" $)
+*/}}
+{{- define "plone.externalSecret.isEnabled" -}}
+{{- $enabled := tpl (toString .entry.enabled) .root | trim }}
+{{- if eq $enabled "true" }}true
+{{- else if ne $enabled "false" }}
+{{- fail (printf "externalSecret.extra %q: enabled must render \"true\" or \"false\", got %q" .entry.name $enabled) }}
+{{- end }}
+{{- end }}
+
+{{/*
+ExternalSecret data items, with remoteRef.key rendered through tpl.
+Usage: include "plone.externalSecret.data" (dict "data" .Values.externalSecret.secrets "root" $)
+*/}}
+{{- define "plone.externalSecret.data" -}}
+{{- range .data }}
+- secretKey: {{ .secretKey }}
+  remoteRef:
+    key: {{ tpl .remoteRef.key $.root }}
+    property: {{ .remoteRef.property }}
+{{- end }}
+{{- end }}
+
+{{/*
+envFrom items for the enabled externalSecret.extra entries; empty when none is.
+*/}}
+{{- define "plone.externalSecret.extraEnvFrom" -}}
+{{- range .Values.externalSecret.extra }}
+{{- if include "plone.externalSecret.isEnabled" (dict "entry" . "root" $) }}
+- secretRef:
+    name: {{ include "plone.fullname" $ }}-{{ .name }}
+{{- end }}
+{{- end }}
+{{- end }}

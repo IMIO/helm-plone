@@ -295,6 +295,27 @@
               }
             }
           }
+        },
+        "extra": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "enabled", "data"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": ["boolean", "string"]
+              },
+              "refreshInterval": {
+                "type": "string"
+              },
+              "data": {
+                "$ref": "#/properties/externalSecret/properties/secrets"
+              }
+            }
+          }
         }
       }
     }

@@ -157,11 +157,15 @@ spec:
               value: {{ tpl ($value | toString) $ | quote }}
             {{- end }}
           {{- end }}
-          {{- if .Values.plone.envFrom }}
-          {{- with .Values.plone.envFrom }}
+          {{- $extraEnvFrom := include "plone.externalSecret.extraEnvFrom" . | trim }}
+          {{- if or .Values.plone.envFrom $extraEnvFrom }}
           envFrom:
-              {{- tpl (toYaml .) $ | nindent 12 }}
-          {{- end }}
+            {{- with .Values.plone.envFrom }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- end }}
+            {{- with $extraEnvFrom }}
+            {{- . | nindent 12 }}
+            {{- end }}
           {{- end }}
           {{- with .Values.livenessProbe }}
           livenessProbe:

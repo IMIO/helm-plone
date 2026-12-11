@@ -86,6 +86,42 @@ The following table lists the configurable parameters and their default values.
 | `ingress.service.name` | Service the Ingress sends traffic to (e.g. a cache in front of Plone); empty means the Plone Service | `""` |
 | `ingress.service.port` | Port of that Service; `0` means `service.port` | `0` |
 
+### External Secrets Configuration
+
+Secrets are read from an [External Secrets Operator](https://external-secrets.io) `SecretStore`.
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `externalSecret.enabled` | Render the ExternalSecret `<fullname>-secret` | `false` |
+| `externalSecret.secretStoreName` | `SecretStore` used by every ExternalSecret of the chart | `vault-backend` |
+| `externalSecret.secrets` | `data` of `<fullname>-secret`: `secretKey` and `remoteRef.key`/`remoteRef.property` (`remoteRef.key` goes through `tpl`) | one `RELSTORAGE_DB` entry |
+| `externalSecret.extra` | Optional ExternalSecrets, see below | `[]` |
+
+`<fullname>-secret` is not added to the Plone containers automatically: reference it in `plone.envFrom`.
+
+Each `externalSecret.extra` entry renders an ExternalSecret `<fullname>-<name>` and adds it to the `envFrom` of the Plone container (not the init container), after `plone.envFrom`. The entries do not depend on `externalSecret.enabled`.
+
+| Field | Description |
+|-------|-------------|
+| `name` | Suffix of the ExternalSecret and Secret name |
+| `enabled` | Goes through `tpl` and must render `true` or `false`; any other value fails the render |
+| `refreshInterval` | Optional, e.g. `1h`; the operator default when unset |
+| `data` | Same shape as `externalSecret.secrets` |
+
+For example, to read a token only for tenants that set `plausible_site`:
+
+```yaml
+externalSecret:
+  extra:
+    - name: plausible
+      enabled: "{{ if .Values.plausible_site }}true{{ else }}false{{ end }}"
+      data:
+        - secretKey: SMARTWEB_PLAUSIBLE_TOKEN
+          remoteRef:
+            key: "team/smartweb/{{ .Values.environment }}/plausible"
+            property: token
+```
+
 ## Environment Variables
 
 All Plone environment variables can be configured under `plone.env` in values.yaml. Default configuration includes:

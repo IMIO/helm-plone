@@ -329,3 +329,16 @@ externalSecret:
       remoteRef:
         key: "team/{{ .Values.environment }}/databases/belleville"
         property: db_name
+  # Optional ExternalSecrets, independent of `enabled` above (they share
+  # secretStoreName). Each enabled entry renders an ExternalSecret
+  # <fullname>-<name> and adds it to the Plone container's envFrom.
+  # `enabled` goes through tpl and must render "true" or "false".
+  extra: []
+  # - name: plausible
+  #   enabled: "{{ if .Values.plausible_site }}true{{ else }}false{{ end }}"
+  #   refreshInterval: 1h  # optional
+  #   data:  # same shape as `secrets`
+  #     - secretKey: SMARTWEB_PLAUSIBLE_TOKEN
+  #       remoteRef:
+  #         key: "team/smartweb/{{ .Values.environment }}/plausible"
+  #         property: token
