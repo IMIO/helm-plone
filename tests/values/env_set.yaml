@@ -1,0 +1,11 @@
+# A shared values file that sets an env var (e.g. a tenant's common defaults).
+plone:
+  env:
+    KEEP_ME: "kept"
+    DROP_ME: "dropped"
+  initContainer:
+    enabled: true
+    env:
+      INIT_DROP_ME: "dropped"
+  zodbpack:
+    enabled: true

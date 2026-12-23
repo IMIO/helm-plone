@@ -1,0 +1,7 @@
+# Layered after env_set.yaml: null removes the variable instead of rendering "<nil>".
+plone:
+  env:
+    DROP_ME: null
+  initContainer:
+    env:
+      INIT_DROP_ME: null
