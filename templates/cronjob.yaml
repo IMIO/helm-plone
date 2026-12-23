@@ -49,8 +49,10 @@ spec:
               {{- with .Values.plone.env }}
               env:
                 {{- range $key, $value := . }}
+                {{- if not (kindIs "invalid" $value) }}
                 - name: {{ $key }}
                   value: {{ tpl ($value | toString) $ | quote }}
+                {{- end }}
                 {{- end }}
               {{- end }}
               {{- if .Values.plone.envFrom }}

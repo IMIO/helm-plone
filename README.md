@@ -124,7 +124,7 @@ externalSecret:
 
 ## Environment Variables
 
-All Plone environment variables can be configured under `plone.env` in values.yaml. Default configuration includes:
+All Plone environment variables can be configured under `plone.env` in values.yaml. Set a variable to `null` in a later values file to leave it out of the containers (a variable an earlier file sets, which Helm would otherwise render as `"<nil>"`). Default configuration includes:
 
 - RelStorage configuration for PostgreSQL
 - Solr integration settings

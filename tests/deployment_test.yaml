@@ -169,3 +169,29 @@ tests:
           value:
             - secretRef:
                 name: RELEASE-NAME-plone-secret
+
+  - it: should leave out env vars a later values file sets to null
+    values:
+      - ./values/env_set.yaml
+      - ./values/env_null.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KEEP_ME
+            value: kept
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DROP_ME
+          any: true
+      - notContains:
+          path: spec.template.spec.initContainers[0].env
+          content:
+            name: DROP_ME
+          any: true
+      - notContains:
+          path: spec.template.spec.initContainers[0].env
+          content:
+            name: INIT_DROP_ME
+          any: true

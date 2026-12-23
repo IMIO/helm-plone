@@ -70,3 +70,19 @@ tests:
       - equal:
           path: spec.jobTemplate.spec.template.spec.automountServiceAccountToken
           value: false
+
+  - it: should leave out env vars a later values file sets to null
+    values:
+      - ./values/env_set.yaml
+      - ./values/env_null.yaml
+    asserts:
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].env
+          content:
+            name: KEEP_ME
+            value: kept
+      - notContains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].env
+          content:
+            name: DROP_ME
+          any: true

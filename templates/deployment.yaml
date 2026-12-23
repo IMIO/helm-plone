@@ -98,14 +98,16 @@ spec:
           {{- end }}
           env:
             {{- range $key, $value := .Values.plone.env }}
-            {{- if ne $key "ACTIVE_BIGBANG" }}
+            {{- if and (ne $key "ACTIVE_BIGBANG") (not (kindIs "invalid" $value)) }}
             - name: {{ $key }}
               value: {{ tpl ($value | toString) $ | quote }}
             {{- end }}
             {{- end }}
             {{- range $key, $value := .Values.plone.initContainer.env }}
+            {{- if not (kindIs "invalid" $value) }}
             - name: {{ $key }}
               value: {{ tpl ($value | toString) $ | quote }}
+            {{- end }}
             {{- end }}
           {{- if .Values.plone.envFrom }}
           {{- with .Values.plone.envFrom }}
@@ -153,8 +155,10 @@ spec:
           {{- with .Values.plone.env }}
           env:
             {{- range $key, $value := . }}
+            {{- if not (kindIs "invalid" $value) }}
             - name: {{ $key }}
               value: {{ tpl ($value | toString) $ | quote }}
+            {{- end }}
             {{- end }}
           {{- end }}
           {{- $extraEnvFrom := include "plone.externalSecret.extraEnvFrom" . | trim }}
